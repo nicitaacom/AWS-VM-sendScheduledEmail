@@ -10,6 +10,7 @@ const ioredis_1 = __importDefault(require("ioredis"));
 const moment_timezone_1 = __importDefault(require("moment-timezone"));
 const client_ses_1 = require("@aws-sdk/client-ses");
 const client_scheduler_1 = require("@aws-sdk/client-scheduler");
+const client_s3_1 = require("@aws-sdk/client-s3");
 const supabase_js_1 = require("@supabase/supabase-js");
 const pusher_1 = __importDefault(require("pusher"));
 // Node related
@@ -56,7 +57,8 @@ const handler = async (event) => {
         SchedulerClient: client_scheduler_1.SchedulerClient,
         DeleteScheduleCommand: client_scheduler_1.DeleteScheduleCommand,
         PusherServer: pusher_1.default,
-        freeEmailDomains
+        freeEmailDomains,
+        S3Client: client_s3_1.S3Client, PutObjectCommand: client_s3_1.PutObjectCommand, HeadBucketCommand: client_s3_1.HeadBucketCommand, CreateBucketCommand: client_s3_1.CreateBucketCommand, PutPublicAccessBlockCommand: client_s3_1.PutPublicAccessBlockCommand
     };
     const vm = new VM({
         timeout: 80000,
@@ -88,7 +90,8 @@ const handler = async (event) => {
     const sendFnMatch = transformedCode.match(/const sendDiscordDebugMessage\s*=\s*async\s*\(errorMessage\)\s*=>\s*\{[\s\S]*?return true\s*\}/);
     const getPartsFnMatch = transformedCode.match(/const getDiscordMessageParts\s*=\s*\(processedMessage,\s*headerLines(?:,\s*note)?\)\s*=>\s*\{[\s\S]*?return messageParts\s*\}/);
     const wrappedCode = `  
-  const { moment, Redis ,SESClient, SendRawEmailCommand, createClient, SchedulerClient, DeleteScheduleCommand, PusherServer, freeEmailDomains } = imports;
+  const { moment, Redis ,SESClient, SendRawEmailCommand, createClient, SchedulerClient, DeleteScheduleCommand, PusherServer, freeEmailDomains,
+          S3Client, PutObjectCommand, HeadBucketCommand, CreateBucketCommand, PutPublicAccessBlockCommand } = imports;
 
   // do not wrap it in try catch - otherwise you would just return statusCode: 500 so vm.run() RESOLVES (not rejects) with statusCode: 500
   // so it means if it not rejected - .catch block never reached - means no dis debug msg sent
